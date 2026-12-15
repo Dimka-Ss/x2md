@@ -60,9 +60,11 @@ For documentation changes, check links and formatting. Run
 
 ### Tests
 
-Put integration tests in [tests/](tests/) and unit tests beside the code they test.
-Prefer tests through the public API. For regressions, use the smallest shareable
-input and check the Markdown content or structure that broke.
+Put focused integration tests in [tests/](tests/) and unit tests beside the code
+they test. Put prepared-file conversion tests in [e2e/](e2e/README.md), following
+its fixture layout and reference-review rules. Prefer tests through the public
+API. For regressions, use the smallest shareable input and check the Markdown
+content or structure that broke.
 
 ## Pull requests
 

@@ -1,1 +1,4 @@
 tests/fixtures/pdf/*.pdf binary
+
+# Preserve fixture bytes, including text samples with intentional CRLF or spaces.
+e2e/fixtures/** -text
