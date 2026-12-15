@@ -3,6 +3,12 @@
 Write in plain English. Start with the [README](README.md) or
 [conversion guide](docs/guide.md) for usage and format details.
 
+## License
+
+Unless explicitly stated otherwise, contributions intentionally submitted for
+inclusion in x2md are dual-licensed under [MIT](LICENSE-MIT) and
+[Apache-2.0](LICENSE-APACHE), without additional terms or conditions.
+
 ## No signatures
 
 Do not add generated-by lines, tool attribution or signatures to commits,

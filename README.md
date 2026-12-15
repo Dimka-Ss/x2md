@@ -11,7 +11,7 @@
   <a href="https://crates.io/crates/x2md"><img src="https://img.shields.io/crates/v/x2md?style=flat-square&color=2458eb" alt="crates.io"></a>
   <a href="https://docs.rs/x2md"><img src="https://img.shields.io/docsrs/x2md?style=flat-square&color=2458eb" alt="API documentation"></a>
   <a href="https://github.com/deyna256/x2md/actions/workflows/ci.yml"><img src="https://github.com/deyna256/x2md/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2458eb?style=flat-square" alt="MIT license"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2458eb?style=flat-square" alt="MIT OR Apache-2.0 license"></a>
 </p>
 
 <p align="center">
@@ -115,8 +115,13 @@ the format; errors can leave partial output. [API details →](docs/guide.md#api
 For Linux services, a [PDF worker](docs/guide.md#bounded-linux-worker) demonstrates
 memory limits, timeouts and atomic output.
 
+## License
+
+Licensed under either the [MIT license](LICENSE-MIT) or the
+[Apache License, Version 2.0](LICENSE-APACHE), at your option.
+
 ---
 
 [Conversion guide](docs/guide.md) · [API reference](https://docs.rs/x2md) ·
 [Report a conversion bug](https://github.com/deyna256/x2md/issues/new?template=issue.md) ·
-[Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Contribute](CONTRIBUTING.md) · [License](#license)
