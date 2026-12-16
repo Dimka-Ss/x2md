@@ -5,33 +5,24 @@ Markdown result with reviewed references. Run all cases or filter by format:
 
 ```sh
 cargo test --locked --test e2e
-cargo test --locked --test e2e docx::
+cargo test --locked --test e2e txt::
 ```
 
 The target also runs with `cargo test --locked` and the existing `just ci`.
-The initial scaffold has helper checks only; format cases are added separately.
+CSV, HTML, Markdown, TSV and TXT each have one test that discovers all fixtures
+in their format directory.
 
 ## Layout
 
 ```text
 e2e/
   main.rs                       # one Cargo test target; registers format modules
-  support.rs                    # shared conversion and exact comparison
-  docx.rs                       # named DOCX tests
-  pdf.rs                        # named PDF tests; other formats follow this pattern
+  support.rs                    # fixture discovery, conversion and exact comparison
+  txt.rs                        # one test for all TXT fixtures
   fixtures/
-    docx/
-      report/
-        input.docx
-        expected.md
-        README.md
-      formulas/
-        input.docx
-        expected.md
-        README.md
-    pdf/
-      native-report/
-        input.pdf
+    txt/
+      english-notes/
+        input.txt
         expected.md
         README.md
 ```
@@ -55,24 +46,17 @@ Remove a format's `.gitkeep` when adding its first case.
    the [conversion guide](../docs/guide.md). A converter's current output alone
    is not sufficient evidence that the reference is correct. Keep separate cases
    for constructs that are easier to inspect independently, such as formulas.
-4. Add a named test in `e2e/<format>.rs` using the shared helper. For example,
-   the DOCX module would contain:
+4. Run the format test and confirm a deliberate reference change makes it fail.
+   Restore the approved reference afterwards. Run `just ci` before submitting.
 
-   ```rust,ignore
-   use crate::support::assert_golden;
-   use x2md::FileFormat;
+For a format that already has an `all_fixtures` test, adding a case requires no
+Rust changes. To enable discovery for another format, add one test in
+`e2e/<format>.rs` that calls `assert_fixtures` with the fixture directory, input
+filename and `FileFormat`, following `e2e/txt.rs`.
 
-   #[test]
-   fn report() {
-       assert_golden("docx/report/input.docx", FileFormat::Docx);
-   }
-   ```
-
-5. Run the case and confirm a deliberate reference change makes it fail. Restore
-   the approved reference afterwards. Run `just ci` before submitting.
-
-Missing inputs, missing references, conversion errors and differences fail the
-test. Each named case appears separately, for example `docx::report`. The helper
+Cargo reports one result per format, for example `txt::all_fixtures`. Cases run
+in directory-name order. A missing input or reference, conversion error or
+output difference reports the case path and stops that format's test. The helper
 uses OCR Off, so PDF and DjVu cases should contain embedded text. This set does
 not evaluate OCR quality. Some native PDF extraction paths still require the
 tools documented in the conversion guide.
