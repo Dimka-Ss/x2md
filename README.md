@@ -19,13 +19,72 @@
 </p>
 
 <p align="center">
-  <a href="#benchmarks">Benchmarks</a> · <a href="#try-it">Try it</a> · <a href="#formats">Formats</a> · <a href="docs/guide.md">Conversion guide</a> · <a href="https://docs.rs/x2md">API reference</a>
+  <a href="#formats">Formats</a> · <a href="#try-it">Try it</a> · <a href="#benchmarks">Benchmarks</a> · <a href="docs/guide.md">Conversion guide</a> · <a href="https://docs.rs/x2md">API reference</a>
 </p>
 
-- **One API, familiar files.** PDFs, PowerPoint slides, Word documents, ebooks and more.
 - **Keep useful structure.** Extract headings, lists, links and tables where the format supports them.
-- **Run locally.** Link a Rust crate, recognize scans with local OCR, and keep conversion on your machine.
+- **Run locally.** Use Rust or Python, recognize scans with local OCR, and keep conversion on your machine.
 - **Process in pieces.** Read PDF and DjVu pages, PPTX slides or EPUB chapters as chunks.
+
+## Formats
+
+| Input | What you get |
+| --- | --- |
+| **PDF** | Native text and structure; OCR for scanned pages |
+| **DjVu** | Embedded text; OCR for scanned pages |
+| **PPTX** | Slide text, lists, tables, cached chart data and speaker notes |
+| **DOCX** | Headings, lists, tables, links and formulas; optional PNG export |
+| **ODT** | Text, lists, tables, styles and formulas; optional PNG export |
+| **EPUB** | Book content in reading order |
+| **HTML** | Headings, lists, links, code and tables |
+| **CSV / TSV** | Markdown tables |
+| **Markdown / TXT** | UTF-8 content, unchanged |
+
+Complex layouts are simplified, and support varies by format. OCR returns text.
+[See supported content, limits and setup →](docs/guide.md)
+
+**Working with scans?** PDF and DjVu OCR use local Tesseract and rendering tools.
+[PDF setup](docs/guide.md#pdf) · [DjVu setup](docs/guide.md#djvu)
+
+## Try it
+
+Both examples convert HTML from memory and print `# Hello`. No external tools
+or API keys are needed for these examples.
+
+### Python
+
+```sh
+pip install x2md
+```
+
+```python
+from x2md import FileFormat, convert
+
+document = convert(b"<h1>Hello</h1>", FileFormat.Html)
+print(document.markdown)
+```
+
+See the [Python guide](https://github.com/deyna256/x2md/blob/main/bindings/python/README.md)
+for file inputs, streams, supported platforms and runtime tools.
+
+### Rust
+
+Inside a Rust project, run `cargo add x2md` and paste this into `src/main.rs`:
+
+```rust
+use x2md::{FileFormat, Ocr, convert};
+
+fn main() -> Result<(), x2md::ConversionError> {
+    let input = b"<h1>Hello</h1>";
+    let document = convert(input.as_slice(), FileFormat::Html, Ocr::default())?;
+    print!("{}", document.markdown);
+    Ok(())
+}
+```
+
+Use a file path instead of bytes to convert a document. Both languages also
+support readers, writing to a destination and iterating over chunks.
+[Rust API and streaming](docs/guide.md#api) · [API reference](https://docs.rs/x2md)
 
 ## Benchmarks
 
@@ -50,7 +109,9 @@ has 100 pages (PDF), slides (PPTX), rows (CSV) or sections (other formats).
 Times reuse an initialized converter. Memory includes Python, imports and repeated
 conversions. Lower is better for both. The overview covers all three input sizes;
 the table shows the largest size. Content checks cover reference words, record
-order and selected Markdown constructs. OCR and complex layouts are not evaluated.
+order and selected Markdown constructs; they do not establish semantic accuracy
+or layout fidelity. OCR, multilingual content, images and complex layouts are not
+evaluated. Inspect the examples and test your own documents to assess output quality.
 
 Inspect small examples:
 
@@ -61,133 +122,15 @@ Inspect small examples:
 <summary>How this was measured</summary>
 
 Linux, AMD Ryzen 5 5500U, Python 3.13.14, December 16, 2026.
-Each engine receives the same file path and returns a complete Markdown string.
-Warm times are medians across three independent workers with five timed
-conversions each. x2md receives an explicit format; MarkItDown includes automatic
-format detection.
-
-The corpus has 21 synthetic English reports across seven formats and three sizes
-(1, 25 and 100 units). Both converters retained every reference word occurrence
-and record marker in order, and passed the sampled structure checks. These probes
-do not establish semantic accuracy or layout fidelity. OCR, multilingual content,
-images and complex layouts are not evaluated. Test your own documents before
-choosing a converter for their output quality.
+Times are medians across three independent workers with five timed conversions
+each. Both engines read the same path and return a complete Markdown string.
+x2md receives an explicit format; MarkItDown includes automatic format detection.
 
 </details>
 
 [All 21 cases and saved Markdown](https://github.com/deyna256/x2md/blob/main/benchmarks/results/2026-12-16/report.md) ·
 [Methodology and reproduction](https://github.com/deyna256/x2md/blob/main/benchmarks/README.md) ·
 [Raw measurements](https://github.com/deyna256/x2md/blob/main/benchmarks/results/2026-12-16/results.json)
-
-## Try it
-
-### Python
-
-```sh
-pip install x2md
-```
-
-```python
-from x2md import FileFormat, convert
-
-document = convert(b"<h1>Hello</h1>", FileFormat.Html)
-print(document.markdown)
-```
-
-See the [Python API and installation guide](https://github.com/deyna256/x2md/blob/main/bindings/python/README.md)
-for file inputs, streams and runtime tools.
-
-### Rust
-
-Inside a Rust project:
-
-```sh
-cargo add x2md
-```
-
-Paste this into `src/main.rs`. This example needs no OCR setup or API keys.
-
-```rust
-use x2md::{FileFormat, Ocr, convert};
-
-fn main() -> Result<(), x2md::ConversionError> {
-    let input = br#"
-        <h1>Launch checklist</h1>
-        <ul><li>Write the docs</li><li>Ship it</li></ul>
-        <table><tr><th>Format</th><th>Status</th></tr>
-        <tr><td>PPTX</td><td>Ready</td></tr></table>
-    "#;
-
-    let document = convert(input.as_slice(), FileFormat::Html, Ocr::default())?;
-    print!("{}", document.markdown);
-    Ok(())
-}
-```
-
-**Markdown out:**
-
-```markdown
-# Launch checklist
-
-*   Write the docs
-*   Ship it
-
-| Format | Status |
-| - | - |
-| PPTX | Ready |
-```
-
-Have a file instead? Pass its path and format:
-
-```rust
-let document = convert("report.docx", FileFormat::Docx, Ocr::default())?;
-```
-
-Paths, byte slices and readers all use the same API. [Input and output options →](docs/guide.md#api)
-
-## Formats
-
-| Input | What you get | Chunk size |
-| --- | --- | --- |
-| **PDF** | Native text and structure; OCR for scanned pages | Page |
-| **DjVu** | Embedded text; OCR for scanned pages | Page |
-| **PPTX** | Slide text, lists, tables, cached chart data and speaker notes | Slide |
-| **DOCX** | Headings, lists, tables, links and formulas; optional PNG export | Document |
-| **ODT** | Text, lists, tables, styles and formulas; optional PNG export | Document |
-| **EPUB** | Book content in reading order | Chapter |
-| **HTML** | Headings, lists, links, code and tables | Document |
-| **CSV / TSV** | Markdown tables | Header, then row |
-| **Markdown / TXT** | UTF-8 content, unchanged | Text chunk |
-
-Complex layouts are simplified, and support varies by format. OCR returns text.
-[See supported content, limits and setup →](docs/guide.md)
-
-**Working with scans?** PDF and DjVu OCR use local Tesseract and rendering tools.
-[PDF setup](docs/guide.md#pdf) · [DjVu setup](docs/guide.md#djvu)
-
-## Take it one chunk at a time
-
-Process a slide, page or chapter as it arrives. Chunks include Markdown, page numbers
-where applicable, backend details and warnings.
-
-```rust
-use x2md::{FileFormat, Ocr, iter_markdown};
-
-fn main() -> Result<(), x2md::ConversionError> {
-    for chunk in iter_markdown("deck.pptx", FileFormat::Pptx, Ocr::default())? {
-        let chunk = chunk?;
-        print!("{}", chunk.markdown);
-    }
-    Ok(())
-}
-```
-
-Use **`convert`** for a complete Markdown string, **`convert_to`** to write to a destination,
-or **`iter_markdown`** to handle chunks yourself. Chunk sizes and memory use depend on
-the format; errors can leave partial output. [API details →](docs/guide.md#api)
-
-For Linux services, a [PDF worker](docs/guide.md#bounded-linux-worker) demonstrates
-memory limits, timeouts and atomic output.
 
 ## License
 
