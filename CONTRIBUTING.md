@@ -90,9 +90,9 @@ Use `#<issue_number>: <action>` as the title when linked to an issue, for exampl
 and checks. Add migration steps for breaking changes and `Closes #<number>`
 when the PR completes an issue. Update the description and docs as the code changes.
 
-Open work in progress as a draft. When ready, mark it ready for review and request
-[@deyna256](https://github.com/deyna256) or another maintainer. Request another
-review after addressing their findings.
+Open work in progress as a draft. When ready, mark it ready for review;
+GitHub automatically requests reviews from code owners. After addressing
+feedback, request another review or leave a comment if that option is unavailable.
 
 ## Reviews
 
