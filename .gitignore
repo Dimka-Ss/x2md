@@ -1,4 +1,5 @@
 /target/
+/e2e/fixtures/*/*/actual.md
 
 # Local credentials
 .env

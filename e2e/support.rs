@@ -21,11 +21,19 @@ pub fn assert_golden(input: impl AsRef<Path>, format: FileFormat) {
         },
     )
     .unwrap_or_else(|error| panic!("Could not convert {}: {error}", input.display()));
+    let actual = input.with_file_name("actual.md");
+    fs::write(&actual, &document.markdown).unwrap_or_else(|error| {
+        panic!(
+            "Could not write Markdown output {}: {error}",
+            actual.display()
+        )
+    });
     assert_eq!(
         document.markdown,
         expected,
-        "Markdown differs for {}",
-        input.display()
+        "Markdown differs for {}; actual output: {}",
+        input.display(),
+        actual.display()
     );
 }
 
@@ -41,6 +49,11 @@ mod tests {
         fs::write(directory.path().join("expected.md"), text).unwrap();
 
         assert_golden(input, FileFormat::Txt);
+
+        assert_eq!(
+            fs::read(directory.path().join("actual.md")).unwrap(),
+            text.as_bytes()
+        );
     }
 
     #[test]
