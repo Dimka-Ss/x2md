@@ -1,9 +1,3 @@
 //! TXT end-to-end cases.
 
-use crate::support::assert_fixtures;
-use x2md::FileFormat;
-
-#[test]
-fn all_fixtures() {
-    assert_fixtures("txt", "input.txt", FileFormat::Txt);
-}
+include!(concat!(env!("OUT_DIR"), "/e2e_txt.rs"));

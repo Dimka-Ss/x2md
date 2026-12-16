@@ -1,7 +1,1 @@
-use crate::support::assert_fixtures;
-use x2md::FileFormat;
-
-#[test]
-fn all_fixtures() {
-    assert_fixtures("csv", "input.csv", FileFormat::Csv);
-}
+include!(concat!(env!("OUT_DIR"), "/e2e_csv.rs"));

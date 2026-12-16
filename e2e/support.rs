@@ -1,43 +1,7 @@
 use std::{fs, path::Path};
 use x2md::{FileFormat, Ocr, OcrMode, convert};
 
-pub fn assert_fixtures(directory: &str, input_name: &str, format: FileFormat) {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("e2e/fixtures")
-        .join(directory);
-    let entries = fs::read_dir(&directory).unwrap_or_else(|error| {
-        panic!(
-            "Could not list fixtures in {}: {error}",
-            directory.display()
-        )
-    });
-    let mut cases = Vec::new();
-    for entry in entries {
-        let entry = entry.unwrap_or_else(|error| {
-            panic!(
-                "Could not read fixture entry in {}: {error}",
-                directory.display()
-            )
-        });
-        let path = entry.path();
-        let file_type = entry.file_type().unwrap_or_else(|error| {
-            panic!(
-                "Could not inspect fixture entry {}: {error}",
-                path.display()
-            )
-        });
-        if file_type.is_dir() {
-            cases.push(path);
-        }
-    }
-    assert!(!cases.is_empty(), "No fixtures in {}", directory.display());
-    cases.sort_unstable();
-    for case in cases {
-        assert_golden(case.join(input_name), format);
-    }
-}
-
-fn assert_golden(input: impl AsRef<Path>, format: FileFormat) {
+pub(crate) fn assert_golden(input: impl AsRef<Path>, format: FileFormat) {
     let input = input.as_ref();
     let reference = input.with_file_name("expected.md");
     let expected = fs::read_to_string(&reference).unwrap_or_else(|error| {
@@ -91,14 +55,18 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "Markdown differs for")]
-    fn rejects_a_reference_with_different_whitespace() {
+    fn mismatch_preserves_actual_output_without_changing_the_reference() {
         let directory = tempfile::tempdir().unwrap();
         let input = directory.path().join("input.txt");
+        let reference = directory.path().join("expected.md");
+        let actual = directory.path().join("actual.md");
         fs::write(&input, "Text.  \r\n").unwrap();
-        fs::write(directory.path().join("expected.md"), "Text.\n").unwrap();
+        fs::write(&reference, "Text.\n").unwrap();
 
-        assert_golden(input, FileFormat::Txt);
+        assert!(std::panic::catch_unwind(|| assert_golden(&input, FileFormat::Txt)).is_err());
+
+        assert_eq!(fs::read_to_string(actual).unwrap(), "Text.  \r\n");
+        assert_eq!(fs::read_to_string(reference).unwrap(), "Text.\n");
     }
 
     #[test]

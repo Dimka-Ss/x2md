@@ -1,9 +1,3 @@
 //! TSV end-to-end cases.
 
-use crate::support::assert_fixtures;
-use x2md::FileFormat;
-
-#[test]
-fn all_fixtures() {
-    assert_fixtures("tsv", "input.tsv", FileFormat::Tsv);
-}
+include!(concat!(env!("OUT_DIR"), "/e2e_tsv.rs"));

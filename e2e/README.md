@@ -6,19 +6,21 @@ Markdown result with reviewed references. Run all cases or filter by format:
 ```sh
 cargo test --locked --test e2e
 cargo test --locked --test e2e txt::
+cargo test --locked --test e2e txt::english_notes -- --exact
 ```
 
 The target also runs with `cargo test --locked` and the existing `just ci`.
-CSV, HTML, Markdown, TSV and TXT each have one test that discovers all fixtures
-in their format directory.
+CSV, HTML, Markdown, TSV and TXT fixtures are discovered at build time. Each
+case is a separate named test, so failures do not stop the remaining cases.
 
 ## Layout
 
 ```text
 e2e/
+  build.rs                      # discovers cases and generates named tests
   main.rs                       # one Cargo test target; registers format modules
-  support.rs                    # fixture discovery, conversion and exact comparison
-  txt.rs                        # one test for all TXT fixtures
+  support.rs                    # conversion and exact comparison
+  txt.rs                        # includes the generated TXT tests
   fixtures/
     txt/
       english-notes/
@@ -28,7 +30,9 @@ e2e/
 ```
 
 Each case has its own directory under `fixtures/<format>/<case>/`. Use lowercase
-descriptive names with hyphens. The format directories are `csv`, `djvu`, `docx`,
+ASCII letters, digits and hyphens, beginning with a letter; Rust keywords are
+not allowed. Hyphens become underscores in test names: `english-notes` becomes
+`txt::english_notes`. The format directories are `csv`, `djvu`, `docx`,
 `epub`, `html`, `markdown`, `odt`, `pdf`, `pptx`, `tsv` and `txt`.
 Remove a format's `.gitkeep` when adding its first case.
 
@@ -49,14 +53,13 @@ Remove a format's `.gitkeep` when adding its first case.
 4. Run the format test and confirm a deliberate reference change makes it fail.
    Restore the approved reference afterwards. Run `just ci` before submitting.
 
-For a format that already has an `all_fixtures` test, adding a case requires no
-Rust changes. To enable discovery for another format, add one test in
-`e2e/<format>.rs` that calls `assert_fixtures` with the fixture directory, input
-filename and `FileFormat`, following `e2e/txt.rs`.
+For an enabled format, adding a case requires no Rust changes. To enable another
+format, register it in `e2e/build.rs` and include its generated tests from
+`e2e/<format>.rs`.
 
-Cargo reports one result per format, for example `txt::all_fixtures`. Cases run
-in directory-name order. A missing input or reference, conversion error or
-output difference reports the case path and stops that format's test. The helper
+Cargo reports one result per case, for example `txt::english_notes`. Tests may
+run in parallel and their display order can vary. A missing input or reference,
+conversion error or output difference fails that case and reports its path. The helper
 uses OCR Off, so PDF and DjVu cases should contain embedded text. This set does
 not evaluate OCR quality. Some native PDF extraction paths still require the
 tools documented in the conversion guide.
