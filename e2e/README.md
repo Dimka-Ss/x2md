@@ -5,11 +5,11 @@ Markdown result with reviewed references. Run all cases or filter by format:
 
 ```sh
 cargo test --locked --test e2e
-cargo test --locked --test e2e docx::
+cargo test --locked --test e2e txt::
+cargo test --locked --test e2e txt::multilingual_report -- --exact
 ```
 
 The target also runs with `cargo test --locked` and the existing `just ci`.
-The initial scaffold has helper checks only; format cases are added separately.
 
 ## Layout
 
@@ -77,6 +77,9 @@ Blank lines, trailing spaces and final newlines are part of the reference. Git
 attributes preserve fixture bytes across checkouts, including deliberate CRLF
 samples. Use LF for new text references unless the case requires another ending;
 TXT and Markdown references must preserve the input's original bytes.
+
+On a mismatch, the helper reports the first differing line and column and shows
+a short excerpt from each string starting there. It writes no files.
 
 Test runs never rewrite references. For an intentional output change, inspect
 the original document, review the complete diff and explain why the new output
