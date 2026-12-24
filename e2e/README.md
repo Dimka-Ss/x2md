@@ -78,8 +78,8 @@ attributes preserve fixture bytes across checkouts, including deliberate CRLF
 samples. Use LF for new text references unless the case requires another ending;
 TXT and Markdown references must preserve the input's original bytes.
 
-The helper writes the converted Markdown to `actual.md` next to `expected.md`
-before comparing them. Git ignores `actual.md`.
+On a mismatch, the helper reports the first differing line and column and shows
+a short excerpt from each string starting there. It writes no files.
 
 Test runs never rewrite references. For an intentional output change, inspect
 the original document, review the complete diff and explain why the new output
