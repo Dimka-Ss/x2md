@@ -13,7 +13,6 @@ repository = "https://github.com/deyna256/x2md"
 name = "x2md"
 version.workspace = true
 edition.workspace = true
-build = "e2e/build.rs"
 license.workspace = true
 description = "Convert documents and ebooks to Markdown"
 repository.workspace = true

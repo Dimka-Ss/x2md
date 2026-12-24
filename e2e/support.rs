@@ -2,7 +2,9 @@ use std::{fs, path::Path};
 use x2md::{FileFormat, Ocr, OcrMode, convert};
 
 pub(crate) fn assert_golden(input: impl AsRef<Path>, format: FileFormat) {
-    let input = input.as_ref();
+    let input = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("e2e/fixtures")
+        .join(input);
     let reference = input.with_file_name("expected.md");
     let expected = fs::read_to_string(&reference).unwrap_or_else(|error| {
         panic!(
@@ -11,7 +13,7 @@ pub(crate) fn assert_golden(input: impl AsRef<Path>, format: FileFormat) {
         )
     });
     let document = convert(
-        input,
+        &input,
         format,
         Ocr {
             mode: OcrMode::Off,
