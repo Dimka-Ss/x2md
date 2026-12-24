@@ -6,7 +6,7 @@ Markdown result with reviewed references. Run all cases or filter by format:
 ```sh
 cargo test --locked --test e2e
 cargo test --locked --test e2e txt::
-cargo test --locked --test e2e txt::english_notes -- --exact
+cargo test --locked --test e2e txt::multilingual_report -- --exact
 ```
 
 The target also runs with `cargo test --locked` and the existing `just ci`.
