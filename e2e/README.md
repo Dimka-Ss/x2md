@@ -24,16 +24,13 @@ e2e/
       report/
         input.docx
         expected.md
-        README.md
       formulas/
         input.docx
         expected.md
-        README.md
     pdf/
       native-report/
         input.pdf
         expected.md
-        README.md
 ```
 
 Each case has its own directory under `fixtures/<format>/<case>/`. Use lowercase
@@ -47,15 +44,11 @@ Remove a format's `.gitkeep` when adding its first case.
    and `.txt` for TXT. Prefer files saved by document applications or other real
    redistributable documents. Tests read the stored bytes; they do not generate
    documents or download inputs at runtime.
-2. Record the input's source or author, redistribution permission, and how it
-   was prepared in the case's `README.md`. For application exports, record the
-   application/version and retain editable sources when practical. Describe the
-   content this case checks and any relevant documented conversion limits.
-3. Add `expected.md`. Review the entire result against the original document and
+2. Add `expected.md`. Review the entire result against the original document and
    the [conversion guide](../docs/guide.md). A converter's current output alone
    is not sufficient evidence that the reference is correct. Keep separate cases
    for constructs that are easier to inspect independently, such as formulas.
-4. Add a named test in `e2e/<format>.rs` using the shared helper. For example,
+3. Add a named test in `e2e/<format>.rs` using the shared helper. For example,
    the DOCX module would contain:
 
    ```rust,ignore
@@ -68,7 +61,7 @@ Remove a format's `.gitkeep` when adding its first case.
    }
    ```
 
-5. Run the case and confirm a deliberate reference change makes it fail. Restore
+4. Run the case and confirm a deliberate reference change makes it fail. Restore
    the approved reference afterwards. Run `just ci` before submitting.
 
 Missing inputs, missing references, conversion errors and differences fail the
