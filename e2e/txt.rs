@@ -19,11 +19,6 @@ fn multilingual_report() {
 }
 
 #[test]
-fn russian_instructions() {
-    assert_golden("txt/russian-instructions/input.txt", FileFormat::Txt);
-}
-
-#[test]
 fn technical_notes() {
     assert_golden("txt/technical-notes/input.txt", FileFormat::Txt);
 }

@@ -1,6 +1,6 @@
 Library report · 2026-04-14
 
-New books on the second floor
+New books on the second floor  
 
 English — The library received 24 new books.
 Русский — В библиотеку поступило 24 новые книги.
